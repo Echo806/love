@@ -16,7 +16,7 @@
 
   let search: (keyword: string) => Promise<void> = async () => {};
 
-  onMount(async () => {
+  onMount(() => {
     if (!resultPannel) return;
 
     // setup overlay scrollbars
@@ -27,32 +27,19 @@
       },
     });
 
-    /**
-     * Asynchronously performs a search based on the provided keyword.
-     * If in development mode, extracts a subset of mock results for demonstration.
-     * Otherwise, fetches results from the Pagefind search engine and populates the array.
-     * Toggles the visibility and height of the results panel based on the outcome.
-     */
+    let queryNumber = 0;
     search = async (keyword: string) => {
-      if (!window.pagefind || !resultPannel) return;
+      if (!resultPannel) return;
+      const query = ++queryNumber;
+      const response = keyword.trim() && window.pagefind
+        ? await window.pagefind.search(keyword)
+        : undefined;
+      const matches = await Promise.all((response?.results ?? []).map((hit) => hit.data()));
+      if (query !== queryNumber) return;
 
-      const searchResultArr: PagefindResultData[] = [];
-
-      const ret = await window.pagefind.search(keyword);
-      for (const item of ret.results) {
-        searchResultArr.push(await item.data());
-      }
-      searchResult = searchResultArr;
-
-      const searchResultVisable = keyword != "" && searchResult.length != 0;
-
-      if (searchResultVisable) {
-        resultPannel.style.height = `${searchResultArr.length * 84 + 16}px`;
-        resultPannel.style.opacity = "100%";
-      } else {
-        resultPannel.style.height = "0px";
-        resultPannel.style.opacity = "0";
-      }
+      searchResult = matches;
+      resultPannel.style.height = matches.length ? `${matches.length * 84 + 16}px` : "0px";
+      resultPannel.style.opacity = matches.length ? "1" : "0";
     };
 
     // handle click outside to closed result pannel
@@ -66,7 +53,12 @@
     };
 
     document.addEventListener("click", onDocumentClick);
-    return () => document.removeEventListener("click", onDocumentClick);
+    const refreshSearch = () => search(searchKeyword);
+    window.addEventListener("pagefind-ready", refreshSearch);
+    return () => {
+      document.removeEventListener("click", onDocumentClick);
+      window.removeEventListener("pagefind-ready", refreshSearch);
+    };
   });
 
   $: search(searchKeyword);
@@ -107,6 +99,7 @@
     {#each searchResult as item}
       <a
         href={item.url}
+        on:click={() => { searchKeyword = ""; }}
         class="mx-2 py-2 px-3 rounded-xl result-item transition-all"
       >
         <div class="flex flex-row space-x-1 items-center">

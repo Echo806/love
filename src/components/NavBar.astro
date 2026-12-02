@@ -376,6 +376,7 @@ const navCount = YukinaConfig.navigators.length;
     });
     await pagefind.init();
     window.pagefind = pagefind;
+    window.dispatchEvent(new Event("pagefind-ready"));
 
   }
   loadPagefind().catch(() => console.info("搜索索引在生产构建时生成。"));
