@@ -1,0 +1,63 @@
+import { defineConfig } from "astro/config";
+
+import icon from "astro-icon";
+import sitemap from "@astrojs/sitemap";
+import tailwind from "@astrojs/tailwind";
+import svelte from "@astrojs/svelte";
+import swup from "@swup/astro";
+import { unified } from "@astrojs/markdown-remark";
+
+import rehypeSlug from "rehype-slug";
+import rehypeKatex from "rehype-katex";
+import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import remarkMath from "remark-math";
+import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
+
+import YukinaConfig from "./yukina.config";
+
+import pagefind from "astro-pagefind";
+
+const base = "/love";
+
+export default defineConfig({
+  site: YukinaConfig.site,
+  base,
+  trailingSlash: "always",
+  integrations: [
+    tailwind(),
+    svelte(),
+    icon(),
+    swup({
+      theme: false,
+      containers: ["main", "footer", "#banner"],
+      routes: [{ name: "post", path: `${base}/posts/:slug` }],
+      smoothScrolling: true,
+      progress: true,
+      cache: true,
+      preload: true,
+      updateHead: true,
+      updateBodyClass: false,
+      globalInstance: true,
+    }),
+    sitemap(),
+    pagefind(),
+  ],
+  markdown: {
+    processor: unified({
+      shikiConfig: {
+        theme: "github-dark-default",
+      },
+      remarkPlugins: [remarkReadingTime, remarkMath],
+      rehypePlugins: [
+        rehypeSlug,
+        rehypeKatex,
+        [
+          rehypeAutolinkHeadings,
+          {
+            behavior: "prepend",
+          },
+        ],
+      ],
+    }),
+  },
+});

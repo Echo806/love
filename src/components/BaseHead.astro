@@ -1,0 +1,86 @@
+---
+import { sitePath } from "../utils/url";
+import YukinaConfig from "../../yukina.config";
+import GlobalStyles from "./GlobalStyles.astro";
+import ScriptSetup from "./ScriptSetup.astro";
+
+interface Props { title?: string; description?: string; image?: string }
+const { title, description = YukinaConfig.description, image } = Astro.props;
+const pageTitle = title ? `${title} · ${YukinaConfig.title}` : YukinaConfig.title;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!-- Global Metadata -->
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href={sitePath("/favicon.svg")} />
+<meta name="generator" content={Astro.generator} />
+<meta name="color-scheme" content="light dark" />
+
+<script is:inline>
+  (() => {
+    const storedTheme = (() => {
+      try {
+        return localStorage.getItem("love:theme");
+      } catch {
+        return null;
+      }
+    })();
+    const systemPrefersDark = window.matchMedia(
+      "(prefers-color-scheme: dark)",
+    ).matches;
+    const theme = storedTheme ?? (systemPrefersDark ? "dark" : "light");
+
+    document.documentElement.setAttribute("data-theme", theme);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  })();
+</script>
+
+<!-- Canonical URL -->
+<link rel="canonical" href={canonicalURL} />
+
+<!-- Primary Meta Tags -->
+<title>{pageTitle}</title>
+<meta name="title" content={pageTitle} />
+<meta name="description" content={description} />
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website" />
+<meta property="og:url" content={canonicalURL} />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={new URL(image ?? sitePath(YukinaConfig.banners[0]), Astro.site)} />
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image" />
+<meta property="twitter:url" content={canonicalURL} />
+<meta property="twitter:title" content={pageTitle} />
+<meta property="twitter:description" content={description} />
+
+<!-- RSS AutoDiscovery -->
+<link
+  rel="alternate"
+  type="application/rss+xml"
+  title={YukinaConfig.title}
+  href={new URL(sitePath("/rss.xml"), Astro.site)}
+/>
+
+<!-- SiteMap -->
+<link rel="sitemap" href={sitePath("/sitemap-index.xml")} />
+
+<!-- CSS -->
+<link
+  rel="stylesheet"
+  media="print" onload="this.setAttribute('media', 'all')"
+  href="https://fastly.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css"
+/>
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.bunny.net" />
+<link
+  media="print" onload="this.setAttribute('media', 'all')"
+  href="https://fonts.bunny.net/css?display=swap&family=noto-sans-sc:100,200,300,400,500,600,700,800,900|raleway:500,700"
+  rel="stylesheet"
+/>
+
+<GlobalStyles />
+<ScriptSetup />

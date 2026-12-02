@@ -1,0 +1,18 @@
+---
+import YukinaConfig from "../../yukina.config";
+import BaseHead from "../components/BaseHead.astro";
+interface Props { title?: string; description?: string; image?: string }
+---
+
+<html lang={YukinaConfig.locale}>
+  <head><BaseHead {...Astro.props} /></head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style>
+  body {
+    @apply bg-[var(--background-color)];
+  }
+</style>
